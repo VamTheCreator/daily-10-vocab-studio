@@ -530,32 +530,75 @@
 
     let setsHistory = loadHistory();
     let allExpanded = false;
+    let activeUtterance = null;
 
     function speakEnglish(text, btn) {
-      if (!text || !("speechSynthesis" in window)) return;
+      if (!text) return;
+
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showError("Voice pronunciation is not supported in this mobile browser. Try opening the link in Safari or Chrome.");
+        return;
+      }
+
       const lang = accentEl.value || "en-US";
-      window.speechSynthesis.cancel();
+      const normalizedTarget = lang.toLowerCase().replace("_", "-");
+      const prefixTarget = normalizedTarget.split("-")[0];
+
+      // Only cancel if something is actively speaking or pending, which prevents mobile queue glitches
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
 
       const utter = new SpeechSynthesisUtterance(text);
+      activeUtterance = utter; // Prevents mobile garbage collection before playback starts
       utter.lang = lang;
       utter.rate = 0.92;
 
-      const voices = window.speechSynthesis.getVoices();
+      const voices = window.speechSynthesis.getVoices() || [];
+      const matchingLangVoices = voices.filter((v) => {
+        const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+        return vLang === normalizedTarget;
+      });
+      const fallbackLangVoices = voices.filter((v) => {
+        const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+        return vLang.startsWith(prefixTarget);
+      });
+
+      const pool = matchingLangVoices.length > 0 ? matchingLangVoices : fallbackLangVoices;
       const preferredVoice =
-        voices.find((v) => v.lang === lang && v.name.includes("Natural")) ||
-        voices.find((v) => v.lang === lang) ||
-        voices.find((v) => v.lang.startsWith("en"));
+        pool.find((v) => /natural|neural|samantha|daniel|google/i.test(v.name)) ||
+        pool[0] ||
+        null;
+
       if (preferredVoice) {
         utter.voice = preferredVoice;
       }
 
+      const originalLabel = btn ? btn.textContent : "";
+      const resetBtn = () => {
+        if (btn) btn.textContent = originalLabel;
+        if (activeUtterance === utter) activeUtterance = null;
+      };
+
       if (btn) {
-        const orig = btn.textContent;
         btn.textContent = "🔊...";
-        utter.onend = () => { btn.textContent = orig; };
-        utter.onerror = () => { btn.textContent = orig; };
       }
-      window.speechSynthesis.speak(utter);
+
+      utter.onend = resetBtn;
+      utter.onerror = (event) => {
+        resetBtn();
+        if (event && event.error && event.error !== "interrupted" && event.error !== "canceled") {
+          statusEl.textContent = `Could not play mobile audio (${event.error}). Check that phone Silent mode is off and TTS voices are installed.`;
+        }
+      };
+
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch {
+        resetBtn();
+        statusEl.textContent = "Unable to play pronunciation on this device.";
+      }
     }
 
     function loadHistory() {
@@ -871,3 +914,6 @@
   </script>
 </body>
 </html>
+```[cite: 7]
+
+Once you upload this updated file to `static/daily_vocab.html` on GitHub and Vercel finishes deploying, test `🔊` on your phone with Silent mode off—and let me know if any status message pops up!

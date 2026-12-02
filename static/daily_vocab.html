@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily 10-Vocab Studio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+
+    select, input {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select {
+      min-width: 150px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-expand {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-expand:hover {
+      background: #dbeafe;
+    }
+
+    .btn-voice {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-voice:hover {
+      background: #e2e8f0;
+    }
+
+    .accent-select {
+      padding: 7px 10px;
+      min-width: 78px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .set-header-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .set-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .set-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .level-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .topic-pill {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .vocab-row-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      overflow: hidden;
+    }
+
+    .vocab-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .word-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 22px;
+    }
+
+    .word-en {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .word-pos {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .word-mm {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .word-pron {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .vocab-details {
+      display: none;
+      padding: 14px 16px 16px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .vocab-row-card.open .vocab-details {
+      display: block;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 660px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .vocab-summary { flex-direction: column; align-items: flex-start; }
+      .summary-actions { width: 100%; justify-content: flex-end; }
+    }
+
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid #e5eaf0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .detail-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-val {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .examples-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .example-item {
+      background: var(--surface);
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .example-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .example-en {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .example-mm {
+      font-size: 13px;
+      color: #1e3a8a;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid #eef2f6;
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .history-item:hover {
+      border-color: #bfdbfe;
+      background: var(--accent-soft);
+    }
+
+    .history-main {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .history-preview {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-date {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .empty-history {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">DAILY 10-VOCAB STUDIO</div>
+      <h1>10 Words a Day Learner</h1>
+      <p class="subtitle">Generate 10 level-matched English words per day with Burmese meanings, pronunciation, and 3 examples each.</p>
+    </div>
+
+    <div class="controls-card">
+      <select id="levelSelect" aria-label="CEFR Level">
+        <option value="A1-A2">A1–A2 (Beginner)</option>
+        <option value="B1-B2" selected>B1–B2 (Intermediate)</option>
+        <option value="C1-C2">C1–C2 (Advanced)</option>
+      </select>
+      <input
+        id="topicInput"
+        type="text"
+        placeholder="Optional focus/topic (e.g., daily conversation, work, travel)..."
+        autocomplete="off"
+      />
+      <button id="generateBtn" class="btn-primary" onclick="generateSet()">Generate 10 Words</button>
+    </div>
+
+    <div id="statusNote" class="status-note"></div>
+    <div id="errorBox" class="error-banner"></div>
+
+    <div id="setHeaderBar" class="set-header-bar">
+      <div class="set-meta">
+        <span id="activeLevelBadge" class="level-pill"></span>
+        <span id="activeTopicBadge" class="topic-pill"></span>
+      </div>
+      <div class="set-actions">
+        <select id="accentSelect" class="accent-select" aria-label="Voice Accent">
+          <option value="en-US" selected>US</option>
+          <option value="en-GB">UK</option>
+        </select>
+        <button id="expandAllBtn" class="btn-secondary" onclick="toggleExpandAll()">Expand All</button>
+      </div>
+    </div>
+
+    <div id="vocabList" class="vocab-list"></div>
+
+    <div class="history-card">
+      <div class="history-header">
+        <h3 id="historyHeading" class="history-title">Saved Daily Sets (0)</h3>
+        <button class="btn-secondary" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="empty-history">Your generated 10-word sets will be saved here so you can review them anytime.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "daily_vocab_sets_history_v1";
+
+    const levelEl = document.getElementById("levelSelect");
+    const topicEl = document.getElementById("topicInput");
+    const accentEl = document.getElementById("accentSelect");
+    const genBtnEl = document.getElementById("generateBtn");
+    const statusEl = document.getElementById("statusNote");
+    const errorEl = document.getElementById("errorBox");
+    const setHeaderBarEl = document.getElementById("setHeaderBar");
+    const activeLevelBadgeEl = document.getElementById("activeLevelBadge");
+    const activeTopicBadgeEl = document.getElementById("activeTopicBadge");
+    const expandAllBtnEl = document.getElementById("expandAllBtn");
+    const vocabListEl = document.getElementById("vocabList");
+    const historyHeadingEl = document.getElementById("historyHeading");
+    const historyListEl = document.getElementById("historyList");
+
+    let setsHistory = loadHistory();
+    let allExpanded = false;
+
+    function speakEnglish(text, btn) {
+      if (!text || !("speechSynthesis" in window)) return;
+      const lang = accentEl.value || "en-US";
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = 0.92;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find((v) => v.lang === lang && v.name.includes("Natural")) ||
+        voices.find((v) => v.lang === lang) ||
+        voices.find((v) => v.lang.startsWith("en"));
+      if (preferredVoice) {
+        utter.voice = preferredVoice;
+      }
+
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = "🔊...";
+        utter.onend = () => { btn.textContent = orig; };
+        utter.onerror = () => { btn.textContent = orig; };
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(setsHistory));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      statusEl.textContent = "";
+    }
+
+    function hideError() {
+      errorEl.style.display = "none";
+    }
+
+    function toggleRow(cardEl, btnEl) {
+      const isOpen = cardEl.classList.toggle("open");
+      btnEl.textContent = isOpen ? "Hide Details ▲" : "Details ▼";
+    }
+
+    function toggleExpandAll() {
+      allExpanded = !allExpanded;
+      const cards = vocabListEl.querySelectorAll(".vocab-row-card");
+      cards.forEach((card) => {
+        card.classList.toggle("open", allExpanded);
+        const btn = card.querySelector(".btn-expand");
+        if (btn) {
+          btn.textContent = allExpanded ? "Hide Details ▲" : "Details ▼";
+        }
+      });
+      expandAllBtnEl.textContent = allExpanded ? "Collapse All" : "Expand All";
+    }
+
+    function renderSet(setData) {
+      allExpanded = false;
+      expandAllBtnEl.textContent = "Expand All";
+      activeLevelBadgeEl.textContent = `Level: ${setData.level}`;
+      activeTopicBadgeEl.textContent = setData.topic ? `Focus: ${setData.topic}` : "Focus: General Daily";
+      setHeaderBarEl.style.display = "flex";
+
+      vocabListEl.innerHTML = "";
+      (setData.words || []).forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "vocab-row-card";
+
+        // Summary row: English vocab, Burmese meaning, Burmese pronunciation + Expand button
+        const summary = document.createElement("div");
+        summary.className = "vocab-summary";
+
+        const left = document.createElement("div");
+        left.className = "summary-left";
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "word-num";
+        numSpan.textContent = `${index + 1}.`;
+
+        const termSpan = document.createElement("span");
+        termSpan.className = "word-en";
+        termSpan.textContent = item.term;
+
+        const posSpan = document.createElement("span");
+        posSpan.className = "word-pos";
+        posSpan.textContent = item.part_of_speech;
+
+        const mmSpan = document.createElement("span");
+        mmSpan.className = "word-mm";
+        mmSpan.textContent = item.burmese_meaning;
+
+        const pronSpan = document.createElement("span");
+        pronSpan.className = "word-pron";
+        pronSpan.textContent = `(${item.burmese_pronunciation})`;
+
+        left.appendChild(numSpan);
+        left.appendChild(termSpan);
+        left.appendChild(posSpan);
+        left.appendChild(mmSpan);
+        left.appendChild(pronSpan);
+
+        const actions = document.createElement("div");
+        actions.className = "summary-actions";
+
+        const voiceBtn = document.createElement("button");
+        voiceBtn.type = "button";
+        voiceBtn.className = "btn-voice";
+        voiceBtn.textContent = "🔊";
+        voiceBtn.title = "Listen to pronunciation";
+        voiceBtn.onclick = () => speakEnglish(item.term, voiceBtn);
+
+        const expandBtn = document.createElement("button");
+        expandBtn.type = "button";
+        expandBtn.className = "btn-expand";
+        expandBtn.textContent = "Details ▼";
+        expandBtn.onclick = () => toggleRow(card, expandBtn);
+
+        actions.appendChild(voiceBtn);
+        actions.appendChild(expandBtn);
+
+        summary.appendChild(left);
+        summary.appendChild(actions);
+
+        // Expandable details: English simple meaning, Burmese meaning, Burmese pronunciation, 3 examples
+        const details = document.createElement("div");
+        details.className = "vocab-details";
+
+        const grid = document.createElement("div");
+        grid.className = "detail-grid";
+
+        const simpleBox = document.createElement("div");
+        simpleBox.className = "detail-box";
+        simpleBox.innerHTML = `<div class="detail-label">English Simple Meaning</div><div class="detail-val"></div>`;
+        simpleBox.querySelector(".detail-val").textContent = item.simple_meaning;
+
+        const mmBox = document.createElement("div");
+        mmBox.className = "detail-box";
+        mmBox.innerHTML = `<div class="detail-label">Burmese Meaning</div><div class="detail-val"></div>`;
+        mmBox.querySelector(".detail-val").textContent = item.burmese_meaning;
+
+        const pronBox = document.createElement("div");
+        pronBox.className = "detail-box";
+        pronBox.innerHTML = `<div class="detail-label">Burmese Pronunciation</div><div class="detail-val"></div>`;
+        pronBox.querySelector(".detail-val").textContent = item.burmese_pronunciation;
+
+        grid.appendChild(simpleBox);
+        grid.appendChild(mmBox);
+        grid.appendChild(pronBox);
+
+        const exTitle = document.createElement("div");
+        exTitle.className = "examples-title";
+        exTitle.textContent = "3 Example Sentences";
+
+        const exList = document.createElement("div");
+        exList.className = "example-list";
+
+        (item.examples || []).slice(0, 3).forEach((ex, exIdx) => {
+          const exCard = document.createElement("div");
+          exCard.className = "example-item";
+
+          const top = document.createElement("div");
+          top.className = "example-top";
+
+          const enP = document.createElement("div");
+          enP.className = "example-en";
+          enP.textContent = `${exIdx + 1}. ${ex.english}`;
+
+          const exVoice = document.createElement("button");
+          exVoice.type = "button";
+          exVoice.className = "btn-voice";
+          exVoice.textContent = "🔊";
+          exVoice.onclick = () => speakEnglish(ex.english, exVoice);
+
+          top.appendChild(enP);
+          top.appendChild(exVoice);
+
+          const mmP = document.createElement("div");
+          mmP.className = "example-mm";
+          mmP.textContent = ex.burmese;
+
+          exCard.appendChild(top);
+          exCard.appendChild(mmP);
+          exList.appendChild(exCard);
+        });
+
+        details.appendChild(grid);
+        details.appendChild(exTitle);
+        details.appendChild(exList);
+
+        card.appendChild(summary);
+        card.appendChild(details);
+        vocabListEl.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      historyHeadingEl.textContent = `Saved Daily Sets (${setsHistory.length})`;
+      historyListEl.innerHTML = "";
+
+      if (setsHistory.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty-history";
+        p.textContent = "Your generated 10-word sets will be saved here so you can review them anytime.";
+        historyListEl.appendChild(p);
+        return;
+      }
+
+      setsHistory.forEach((savedSet) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        btn.onclick = () => {
+          hideError();
+          renderSet(savedSet);
+          statusEl.textContent = `Loaded saved ${savedSet.level} set (${savedSet.created_at}).`;
+        };
+
+        const left = document.createElement("div");
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "history-main";
+        titleDiv.textContent = `${savedSet.level} — ${savedSet.topic || "General Daily"}`;
+
+        const previewDiv = document.createElement("div");
+        previewDiv.className = "history-preview";
+        const previewWords = (savedSet.words || []).slice(0, 5).map((w) => w.term).join(", ");
+        previewDiv.textContent = `Words: ${previewWords}...`;
+
+        left.appendChild(titleDiv);
+        left.appendChild(previewDiv);
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "history-date";
+        dateSpan.textContent = savedSet.created_at || "";
+
+        btn.appendChild(left);
+        btn.appendChild(dateSpan);
+        historyListEl.appendChild(btn);
+      });
+    }
+
+    function addToHistory(setData) {
+      const record = {
+        ...setData,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        created_at: new Date().toLocaleString()
+      };
+      setsHistory.unshift(record);
+      if (setsHistory.length > 25) {
+        setsHistory.pop();
+      }
+      saveHistory();
+      renderHistory();
+    }
+
+    function clearHistory() {
+      setsHistory = [];
+      saveHistory();
+      renderHistory();
+      statusEl.textContent = "Cleared saved daily sets.";
+    }
+
+    function getPreviouslyLearnedWords() {
+      const seen = new Set();
+      setsHistory.forEach((savedSet) => {
+        (savedSet.words || []).forEach((w) => {
+          if (w && w.term) {
+            seen.add(w.term.trim());
+          }
+        });
+      });
+      return Array.from(seen);
+    }
+
+    async function generateSet() {
+      const level = levelEl.value;
+      const topic = topicEl.value.trim();
+      const excludedWords = getPreviouslyLearnedWords();
+
+      hideError();
+      genBtnEl.disabled = true;
+      genBtnEl.textContent = "Generating 10 Words...";
+      statusEl.textContent = `Creating a 10-word ${level} study set (excluding ${excludedWords.length} previous words)...`;
+
+      try {
+        const res = await fetch("/api/daily-vocab", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            level,
+            topic,
+            excluded_words: excludedWords
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not generate daily vocabulary set.");
+          return;
+        }
+
+        renderSet(data);
+        addToHistory(data);
+        statusEl.textContent = `Generated and saved 10 new words for ${data.level}. Click "Details ▼" on any word to view 3 examples.`;
+      } catch {
+        showError("Network error. Make sure the server is running.");
+      } finally {
+        genBtnEl.disabled = false;
+        genBtnEl.textContent = "Generate 10 Words";
+      }
+    }
+
+    topicEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") generateSet();
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
